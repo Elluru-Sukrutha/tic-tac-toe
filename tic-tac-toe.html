@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Human vs Computer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.3em;
+            flex: 1;
+        }
+
+        .sound-toggle {
+            padding: 8px 14px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .sound-toggle:hover {
+            background: #f0f3ff;
+        }
+
+        .sound-toggle.muted {
+            border-color: #999;
+            color: #777;
+            background: #f8f9fa;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .score-item:nth-child(1) .score-value {
+            color: #667eea;
+        }
+
+        .score-item:nth-child(2) .score-value {
+            color: #999;
+        }
+
+        .score-item:nth-child(3) .score-value {
+            color: #e74c3c;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .difficulty-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1976d2;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-info.computer-turn {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .game-info.win {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .game-info.lose {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .game-info.draw {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #667eea;
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 48px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .cell:hover:not(.taken) {
+            background: #e3f2fd;
+            transform: scale(1.05);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            color: #667eea;
+            animation: popIn 0.3s ease;
+        }
+
+        .cell.o {
+            color: #e74c3c;
+            animation: popIn 0.3s ease;
+        }
+
+        .cell.winning {
+            background: #ffd700;
+            animation: winPulse 0.5s ease infinite;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes winPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button.btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a3880;
+            transform: translateY(-2px);
+        }
+
+        .thinking {
+            display: inline-block;
+            animation: thinking 1.5s ease-in-out infinite;
+        }
+
+        @keyframes thinking {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .player-indicator {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .player.active {
+            background: #e3f2fd;
+            transform: scale(1.1);
+        }
+
+        .player-icon {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .player-icon.x {
+            color: #667eea;
+        }
+
+        .player-icon.o {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-row">
+            <h1>❌⭕ Tic Tac Toe</h1>
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" aria-pressed="true">🔊 Sound On</button>
+        </div>
+        <p class="subtitle">Human vs Computer</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">You (X)</div>
+                <div class="score-value" id="playerScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Draws</div>
+                <div class="score-value" id="drawScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Computer (O)</div>
+                <div class="score-value" id="computerScore">0</div>
+            </div>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn" data-level="easy" onclick="setDifficulty('easy')">Easy</button>
+            <button class="difficulty-btn active" data-level="medium" onclick="setDifficulty('medium')">Medium</button>
+            <button class="difficulty-btn" data-level="hard" onclick="setDifficulty('hard')">Hard</button>
+        </div>
+
+        <div class="player-indicator">
+            <div class="player active" id="playerIndicator">
+                <div class="player-icon x">X</div>
+                <span>Your Turn</span>
+            </div>
+            <div class="player" id="computerIndicator">
+                <div class="player-icon o">O</div>
+                <span>Computer</span>
+            </div>
+        </div>
+
+        <div class="game-info" id="gameInfo">You start! Place your X</div>
+
+        <div class="game-board" id="gameBoard">
+            <button class="cell" data-index="0" onclick="playerMove(0)"></button>
+            <button class="cell" data-index="1" onclick="playerMove(1)"></button>
+            <button class="cell" data-index="2" onclick="playerMove(2)"></button>
+            <button class="cell" data-index="3" onclick="playerMove(3)"></button>
+            <button class="cell" data-index="4" onclick="playerMove(4)"></button>
+            <button class="cell" data-index="5" onclick="playerMove(5)"></button>
+            <button class="cell" data-index="6" onclick="playerMove(6)"></button>
+            <button class="cell" data-index="7" onclick="playerMove(7)"></button>
+            <button class="cell" data-index="8" onclick="playerMove(8)"></button>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="resetGame()">New Game</button>
+            <button class="btn btn-secondary" onclick="resetScores()">Reset Scores</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ticTacToeScores_v1';
+        const SOUND_STORAGE_KEY = 'ticTacToeSoundEnabled_v1';
+
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let difficulty = 'medium';
+        let scores = loadScores();
+        let soundEnabled = loadSoundPreference();
+        let audioCtx = null;
+
+        const winningConditions = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        function loadScores() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return { player: 0, computer: 0, draws: 0 };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    player: Number.isFinite(parsed.player) ? Math.max(0, Math.floor(parsed.player)) : 0,
+                    computer: Number.isFinite(parsed.computer) ? Math.max(0, Math.floor(parsed.computer)) : 0,
+                    draws: Number.isFinite(parsed.draws) ? Math.max(0, Math.floor(parsed.draws)) : 0
+                };
+            } catch (err) {
+                return { player: 0, computer: 0, draws: 0 };
+            }
+        }
+
+        function saveScores() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+            } catch (err) {
+                // Ignore storage quota or privacy-mode errors
+            }
+        }
+
+        function renderScores() {
+            document.getElementById('playerScore').textContent = scores.player;
+            document.getElementById('drawScore').textContent = scores.draws;
+            document.getElementById('computerScore').textContent = scores.computer;
+        }
+
+        function loadSoundPreference() {
+            try {
+                const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+                return saved === null ? true : saved === 'true';
+            } catch (err) {
+                return true;
+            }
+        }
+
+        function updateSoundButton() {
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+            btn.setAttribute('aria-pressed', String(soundEnabled));
+            btn.classList.toggle('muted', !soundEnabled);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            updateSoundButton();
+            try {
+                localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
+            } catch (err) {
+                // Ignore storage errors
+            }
+            if (soundEnabled) {
+                playTone(520, 0.08, 'sine', 0.08);
+            }
+        }
+
+        function getAudioContext() {
+            if (!soundEnabled) return null;
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', gainPeak = 0.12, delay = 0) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const startTime = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        }
+
+        function playMoveSound(player) {
+            if (player === 'X') {
+                playTone(440, 0.09, 'triangle', 0.11);
+            } else {
+                playTone(330, 0.09, 'sine', 0.11);
+            }
+        }
+
+        function playWinSound() {
+            playTone(523.25, 0.12, 'triangle', 0.14, 0);
+            playTone(659.25, 0.12, 'triangle', 0.14, 0.11);
+            playTone(783.99, 0.22, 'triangle', 0.16, 0.22);
+        }
+
+        function playLoseSound() {
+            playTone(311.13, 0.14, 'sawtooth', 0.08, 0);
+            playTone(233.08, 0.24, 'sawtooth', 0.08, 0.14);
+        }
+
+        function playDrawSound() {
+            playTone(392.00, 0.11, 'sine', 0.1, 0);
+            playTone(392.00, 0.14, 'sine', 0.1, 0.14);
+        }
+
+        function setDifficulty(level) {
+            difficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-level="${level}"]`).classList.add('active');
+            resetGame();
+        }
+
+        function updateGameInfo(message, cssClass = '') {
+            const gameInfo = document.getElementById('gameInfo');
+            gameInfo.textContent = message;
+            gameInfo.className = 'game-info ' + cssClass;
+        }
+
+        function updatePlayerIndicator() {
+            const playerIndicator = document.getElementById('playerIndicator');
+            const computerIndicator = document.getElementById('computerIndicator');
+
+            if (currentPlayer === 'X') {
+                playerIndicator.classList.add('active');
+                computerIndicator.classList.remove('active');
+            } else {
+                playerIndicator.classList.remove('active');
+                computerIndicator.classList.add('active');
+            }
+        }
+
+        function playerMove(index) {
+            if (!gameActive || board[index] !== '' || currentPlayer !== 'X') {
+                return;
+            }
+
+            makeMove(index, 'X');
+
+            if (gameActive) {
+                currentPlayer = 'O';
+                updatePlayerIndicator();
+                updateGameInfo('Computer is thinking...', 'computer-turn');
+
+                // Delay computer move for better UX
+                setTimeout(() => {
+                    computerMove();
+                }, 800);
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            const cell = document.querySelectorAll('.cell')[index];
+            cell.textContent = player;
+            cell.classList.add('taken', player.toLowerCase());
+            playMoveSound(player);
+
+            checkResult();
+        }
+
+        function computerMove() {
+            if (!gameActive) return;
+
+            let move;
+
+            switch (difficulty) {
+                case 'easy':
+                    move = getRandomMove();
+                    break;
+                case 'medium':
+                    // 50% optimal minimax, 50% random
+                    move = Math.random() < 0.5 ? getBestMove() : getRandomMove();
+                    break;
+                case 'hard':
+                    move = getBestMove();
+                    break;
+            }
+
+            if (move !== -1) {
+                makeMove(move, 'O');
+                currentPlayer = 'X';
+                updatePlayerIndicator();
+
+                if (gameActive) {
+                    updateGameInfo('Your turn! Place your X');
+                }
+            }
+        }
+
+        function getRandomMove() {
+            const availableMoves = board.reduce((acc, cell, index) => {
+                if (cell === '') acc.push(index);
+                return acc;
+            }, []);
+
+            if (availableMoves.length === 0) return -1;
+            return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+
+        function getBestMove() {
+            const hasMoves = board.some(cell => cell === '');
+            if (!hasMoves) return -1;
+
+            let bestScore = -Infinity;
+            let bestMoves = [];
+
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'O';
+                    const score = minimax(board, 0, false);
+                    board[i] = '';
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMoves = [i];
+                    } else if (score === bestScore) {
+                        bestMoves.push(i);
+                    }
+                }
+            }
+
+            return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        }
+
+        function minimax(currentBoard, depth, isMaximizing) {
+            if (checkWinner('O')) return 10 - depth;
+            if (checkWinner('X')) return depth - 10;
+            if (!currentBoard.includes('')) return 0;
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (currentBoard[i] === '') {
+                        currentBoard[i] = 'O';
+                        const score = minimax(currentBoard, depth + 1, false);
+                        currentBoard[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (currentBoard[i] === '') {
+                        currentBoard[i] = 'X';
+                        const score = minimax(currentBoard, depth + 1, true);
+                        currentBoard[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinner(player) {
+            return winningConditions.some(condition => {
+                return condition.every(index => board[index] === player);
+            });
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningCombination = null;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const condition = winningConditions[i];
+                const a = board[condition[0]];
+                const b = board[condition[1]];
+                const c = board[condition[2]];
+
+                if (a === '' || b === '' || c === '') {
+                    continue;
+                }
+
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winningCombination = condition;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                const winner = board[winningCombination[0]];
+                gameActive = false;
+
+                // Highlight winning cells
+                winningCombination.forEach(index => {
+                    document.querySelectorAll('.cell')[index].classList.add('winning');
+                });
+
+                if (winner === 'X') {
+                    scores.player++;
+                    saveScores();
+                    renderScores();
+                    updateGameInfo('🎉 You Win!', 'win');
+                    playWinSound();
+                } else {
+                    scores.computer++;
+                    saveScores();
+                    renderScores();
+                    updateGameInfo('💻 Computer Wins!', 'lose');
+                    playLoseSound();
+                }
+                return;
+            }
+
+            // Check for draw
+            if (!board.includes('')) {
+                gameActive = false;
+                scores.draws++;
+                saveScores();
+                renderScores();
+                updateGameInfo('🤝 It\'s a Draw!', 'draw');
+                playDrawSound();
+                return;
+            }
+        }
+
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.textContent = '';
+                cell.className = 'cell';
+            });
+
+            updateGameInfo('You start! Place your X');
+            updatePlayerIndicator();
+        }
+
+        function resetScores() {
+            scores = {
+                player: 0,
+                computer: 0,
+                draws: 0
+            };
+
+            saveScores();
+            renderScores();
+            resetGame();
+        }
+
+        // Initialize persisted scores and sound toggle on page load
+        renderScores();
+        updateSoundButton();
+    </script>
+</body>
+</html>
